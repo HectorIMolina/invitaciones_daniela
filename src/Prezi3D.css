@@ -290,3 +290,169 @@
 .p3d-node:nth-child(even) .p3d-card {
   border-radius: 20px;
 }
+
+/* ========================================================
+   INSTRUCCIÓN ANIMADA DE SCROLL (H & V)
+   ======================================================== */
+.p3d-gesture-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: "Jost", sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(245, 224, 174, 0.92);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(14, 13, 16, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(229, 193, 104, 0.22);
+}
+
+.p3d-gesture-cycle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.p3d-gesture-cycle--h {
+  animation: p3dHintPulseH 4.8s ease-in-out infinite;
+}
+
+.p3d-gesture-cycle--v {
+  animation: p3dHintPulseV 4.8s ease-in-out infinite;
+}
+
+.p3d-gesture-sep {
+  color: rgba(229, 193, 104, 0.55);
+}
+
+.p3d-arrow-h {
+  display: inline-block;
+  color: #e5c168;
+  font-weight: 600;
+  animation: p3dMoveLeft 1.4s ease-in-out infinite;
+}
+
+.p3d-arrow-v {
+  display: inline-block;
+  color: #e5c168;
+  font-weight: 600;
+  animation: p3dMoveUp 1.4s ease-in-out infinite;
+}
+
+@keyframes p3dMoveLeft {
+  0%, 100% { transform: translateX(3px); opacity: 0.65; }
+  50% { transform: translateX(-4px); opacity: 1; }
+}
+
+@keyframes p3dMoveUp {
+  0%, 100% { transform: translateY(3px); opacity: 0.65; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes p3dHintPulseH {
+  0%, 46%, 100% { opacity: 1; transform: scale(1); }
+  23% { opacity: 1; transform: scale(1.03); }
+  65%, 85% { opacity: 0.52; transform: scale(0.98); }
+}
+
+@keyframes p3dHintPulseV {
+  0%, 46%, 100% { opacity: 0.52; transform: scale(0.98); }
+  65%, 90% { opacity: 1; transform: scale(1.03); }
+}
+
+/* ========================================================
+   GESTO DE DEDO DESLIZANDO (TEMPORAL / DESAPARECE)
+   ======================================================== */
+.p3d-finger-toast {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 1rem 0.55rem;
+  border-radius: 18px;
+  background: rgba(14, 13, 16, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(229, 193, 104, 0.35);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  animation: p3dFingerFadeLifecycle 3.2s ease forwards;
+  pointer-events: none;
+}
+
+.p3d-finger-anim {
+  position: relative;
+  width: 78px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p3d-finger-trail {
+  position: absolute;
+  width: 54px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(229, 193, 104, 0.75), transparent);
+  bottom: 4px;
+}
+
+.p3d-finger-icon {
+  animation: p3dFingerSwipe 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  filter: drop-shadow(0 4px 10px rgba(229, 193, 104, 0.35));
+}
+
+.p3d-finger-caption {
+  font-family: "Jost", sans-serif;
+  font-size: 0.66rem;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #f0d285;
+}
+
+@keyframes p3dFingerSwipe {
+  0% { transform: translate(24px, 4px) rotate(12deg); opacity: 0.3; }
+  25% { opacity: 1; }
+  75% { transform: translate(-24px, -3px) rotate(-8deg); opacity: 1; }
+  100% { transform: translate(-28px, -4px) rotate(-10deg); opacity: 0; }
+}
+
+@keyframes p3dFingerFadeLifecycle {
+  0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  78% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+
+/* Dedito fino y sutil sin texto ni fondo */
+.p3d-finger-toast {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.p3d-finger-anim {
+  width: 56px;
+  height: 28px;
+}
+
+.p3d-finger-icon {
+  opacity: 0.72;
+  animation: p3dFingerSwipe 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+.p3d-finger-caption,
+.p3d-finger-trail {
+  display: none !important;
+}

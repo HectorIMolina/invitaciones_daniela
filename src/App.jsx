@@ -69,6 +69,22 @@ export default function App() {
   const [volando, setVolando] = useState(false);
   const vueloTimer = useRef(null);
   const dentro = fase >= 3;
+  const [mostrarGesto, setMostrarGesto] = useState(false);
+  const [interaccionHecha, setInteraccionHecha] = useState(false);
+
+  useEffect(() => {
+    if (!dentro || interaccionHecha) return;
+    setMostrarGesto(true);
+    const t = setTimeout(() => setMostrarGesto(false), 3200);
+    return () => clearTimeout(t);
+  }, [dentro, interaccionHecha]);
+
+  useEffect(() => {
+    if (indiceActivo !== 0) {
+      setInteraccionHecha(true);
+      setMostrarGesto(false);
+    }
+  }, [indiceActivo]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -174,6 +190,8 @@ export default function App() {
   }, [dentro, esRutaAdmin, indiceActivo]);
 
   const onTouchStart = (e) => {
+    setInteraccionHecha(true);
+    setMostrarGesto(false);
     touchStartX.current = e.touches[0].clientX;
     touchStartY.current = e.touches[0].clientY;
   };
@@ -471,17 +489,31 @@ export default function App() {
       {dentro && (
         <div className="p3d-progress-wrap" aria-label="Progreso de la invitación">
           <div className="p3d-dots">
-            {NODOS_PREZI.map((n, idx) => (
+            {NODOS_PREZI.map((n, i) => (
               <button
                 key={n.id}
                 type="button"
-                className={`p3d-dot ${idx === indiceActivo ? "p3d-dot--active" : ""}`}
-                onClick={() => setIndiceActivo(idx)}
+                className={`p3d-dot ${i === indiceActivo ? "p3d-dot--active" : ""}`}
+                onClick={() => setIndiceActivo(i)}
                 aria-label={n.titulo}
               />
             ))}
           </div>
-          <span className="p3d-scroll-hint">Desliza para explorar</span>
+          {mostrarGesto && !interaccionHecha && (
+            <div className="p3d-finger-toast" aria-hidden="true">
+              <div className="p3d-finger-anim">
+                <svg className="p3d-finger-icon" viewBox="0 0 24 24" width="24" height="24" fill="none">
+                  <path
+                    d="M12 4.5a1.5 1.5 0 0 1 1.5 1.5V12l3.8 1.6a1.5 1.5 0 0 1 .8 2l-.9 2.2a2 2 0 0 1-1.9 1.2H10.5a2 2 0 0 1-1.8-1.1L7.3 16a1.4 1.4 0 0 1 1.9-1.9l1.3.7V6A1.5 1.5 0 0 1 12 4.5Z"
+                    stroke="rgba(240, 210, 133, 0.85)"
+                    strokeWidth="1.15"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
