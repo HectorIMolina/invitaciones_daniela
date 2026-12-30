@@ -11,15 +11,24 @@ export const BODA = {
     autor: "Antoine de Saint-Exupéry",
   },
   itinerario: [
-    { min: 0, titulo: "Ceremonia Religiosa", lugar: "Aguascalientes" },
-    { min: 90, titulo: "Cóctel de Bienvenida", lugar: "Aguascalientes" },
-    { min: 165, titulo: "Banquete y Brindis", lugar: "Aguascalientes" },
-    { min: 285, titulo: "Primer Baile", lugar: "Aguascalientes" },
-    { min: 315, titulo: "Fiesta y Celebración", lugar: "Aguascalientes" },
+    { min: 0, titulo: "Ceremonia Religiosa", lugar: "Jardín Terraza El Edén" },
+    { min: 60, titulo: "Drinks de Bienvenida", lugar: "Área de Jardín — Saludos y bebidas" },
+    { min: 105, titulo: "Entrada de los Novios", lugar: "Salón Principal" },
+    { min: 120, titulo: "Comida", lugar: "Salón Principal" },
+    { min: 210, titulo: "Baile de los Esposos", lugar: "Pista Principal" },
+    { min: 225, titulo: "Baile y Fiesta", lugar: "Pista Principal" },
+    { min: 285, titulo: "Corte del Pastel", lugar: "Salón Principal" },
+    { min: 315, titulo: "Tiempo de Carritos", lugar: "Jardín Terraza El Edén" },
   ],
   lugares: [
-    { nombre: "Ceremonia", sitio: "Lugar por confirmar", dir: "Aguascalientes, Ags.", mapa: "#", min: 0 },
-    { nombre: "Recepción", sitio: "Lugar por confirmar", dir: "Aguascalientes, Ags.", mapa: "#", min: 90 },
+    {
+      nombre: "Ceremonia & Recepción",
+      sitio: "Jardín Terraza El Edén",
+      dir: "Román Loera, 20997 Aguascalientes, Ags.",
+      mapa: "https://maps.app.goo.gl/TXKwPAqLkDK5Syz37",
+      waze: "https://waze.com/ul?q=Jardin%20Terraza%20El%20Eden%20Roman%20Loera%20Aguascalientes&navigate=yes",
+      min: 0,
+    },
   ],
   vestimenta: {
     etiqueta: "Formal Elegante",
@@ -35,14 +44,18 @@ export const BODA = {
     banco: "BBVA México",
     titular: "Daniela y Jeshua",
   },
-  soloAdultos: true,
-  invitadoEjemplo: { nombre: "José y Laura", pases: 2 },
   canciones: [
-    { id: 1, titulo: "Si tú eres mi hombre y yo tu mujer", artista: "Celine Dion (Edición Antonio Pignatiello)", youtubeId: "k2XGXinaZ3Y", duracion: "5:21", nota: "Nuestra canción especial de boda" },
-    { id: 2, titulo: "Hasta Mi Final", artista: "Il Divo", youtubeId: "c-3vT02j62I", duracion: "3:36" },
-    { id: 3, titulo: "Por Eso Te Amo", artista: "Río Roma", youtubeId: "M2S8_S7W5oI", duracion: "3:30" },
-    { id: 4, titulo: "Solo Para Ti", artista: "Camila", youtubeId: "3eI2uT19fA4", duracion: "3:08" },
-    { id: 5, titulo: "Motivos", artista: "José Luis Perales", youtubeId: "0bM9y64j3uI", duracion: "3:25" },
-    { id: 6, titulo: "Thinking Out Loud", artista: "Ed Sheeran", youtubeId: "lp-EO5I60KA", duracion: "4:41" },
+    { id: 1, titulo: "Si tú eres mi hombre y yo tu mujer", artista: "Celine Dion", youtubeId: "k2XGXinaZ3Y" },
+    { id: 2, titulo: "Hasta Mi Final", artista: "Il Divo", youtubeId: "c-3vT02j62I" },
+    { id: 3, titulo: "Por Eso Te Amo", artista: "Río Roma", youtubeId: "M2S8_S7W5oI" },
+    { id: 4, titulo: "Solo Para Ti", artista: "Camila", youtubeId: "3eI2uT19fA4" },
+    { id: 5, titulo: "Thinking Out Loud", artista: "Ed Sheeran", youtubeId: "lp-EO5I60KA" },
   ],
 };
+
+export const INVITADOS_INICIALES = [
+  { id: "INV-8821", nombre: "José y Laura Gómez", pasesMax: 2, pasesConfirmados: 2, estadoRsvp: "confirmado", ingresado: false, fechaIngreso: null },
+  { id: "INV-4109", nombre: "Familia Martínez Silva", pasesMax: 4, pasesConfirmados: 4, estadoRsvp: "confirmado", ingresado: false, fechaIngreso: null },
+  { id: "INV-9023", nombre: "Carlos Eduardo Ramos", pasesMax: 1, pasesConfirmados: 1, estadoRsvp: "pendiente", ingresado: false, fechaIngreso: null },
+  { id: "INV-1154", nombre: "Dra. Sofía Mendoza", pasesMax: 2, pasesConfirmados: 2, estadoRsvp: "confirmado", ingresado: false, fechaIngreso: null },
+];

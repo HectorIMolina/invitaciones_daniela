@@ -1,0 +1,289 @@
+.iv-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: radial-gradient(circle at 50% 35%, #241e1a 0%, #110e0c 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+.iv-overlay--oculto {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Marco vertical tipo pantalla móvil */
+.iv-viewport {
+  position: relative;
+  width: min(100vw, 430px);
+  height: min(100dvh, 840px);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, rgba(65, 52, 42, 0.45), rgba(15, 12, 10, 0.92));
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+}
+
+/* Contenedor del sobre: al abrirse baja 30% para dejar espacio a la solapa abierta arriba */
+.iv-envelope {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  transform: translateY(0%);
+  transition: transform 0.95s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.iv-envelope.paso-2,
+.iv-envelope.paso-3,
+.iv-envelope.paso-4 {
+  transform: translateY(31%);
+}
+
+/* 1. Fondo interior del sobre (color crema ligeramente más cálido) */
+.iv-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, #e7decb 0%, #f1eadc 45%, #ede5d6 100%);
+}
+
+/* 2. Tarjeta interior: cuadrada, vive detrás del bolsillo (z-index: 2) hasta el paso 4 */
+.iv-card {
+  position: absolute;
+  left: 7%;
+  width: 86%;
+  aspect-ratio: 1 / 1.04;
+  top: 12%;
+  z-index: 2;
+  background: #fbf8f1;
+  border-radius: 3px;
+  padding: 14px;
+  box-shadow: 0 8px 25px rgba(45, 35, 25, 0.16);
+  transform: translateY(28%) scale(0.92);
+  opacity: 0;
+  transition:
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    box-shadow 0.7s ease;
+}
+
+.iv-envelope.paso-2 .iv-card {
+  opacity: 1;
+  transform: translateY(20%) scale(0.94);
+}
+
+/* Paso 3: sube limpiamente desde adentro del corte en V */
+.iv-envelope.paso-3 .iv-card {
+  opacity: 1;
+  transform: translateY(-28%) scale(0.97);
+}
+
+/* Paso 4: ya afuera, se coloca al frente con sombra real sobre el sobre */
+.iv-envelope.paso-4 .iv-card {
+  opacity: 1;
+  z-index: 30;
+  transform: translateY(-18%) scale(1.03);
+  box-shadow: 0 24px 55px rgba(30, 22, 16, 0.28);
+}
+
+.iv-card-border {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #c9bea8;
+  outline: 1px solid rgba(201, 190, 168, 0.45);
+  outline-offset: -6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.4rem;
+}
+
+.iv-card-title {
+  font-family: "Bodoni Moda", serif;
+  font-size: clamp(1.1rem, 4.2vw, 1.38rem);
+  letter-spacing: 2.5px;
+  color: #3a3028;
+  margin: 0 0 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.iv-card-couple {
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(2.1rem, 8.5vw, 2.85rem);
+  color: #2e241d;
+  margin: 0.1rem 0 0.65rem;
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+.iv-card-date {
+  font-family: "Bodoni Moda", serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #6b5e52;
+  margin: 0.2rem 0;
+}
+
+.iv-card-place {
+  font-family: "Jost", sans-serif;
+  font-size: 0.76rem;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #8a7c6e;
+  margin: 0.55rem 0 0;
+}
+
+/* 3. Bolsillo frontal en V con líneas finas en X (siempre delante de la tarjeta en paso 3) */
+.iv-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.iv-pocket-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 4. Solapa superior articulada en 3D */
+.iv-flap-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 56%;
+  z-index: 15;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 0.95s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.42s;
+}
+
+.iv-envelope.paso-2 .iv-flap-wrap,
+.iv-envelope.paso-3 .iv-flap-wrap,
+.iv-envelope.paso-4 .iv-flap-wrap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.iv-flap-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.iv-flap-back {
+  transform: rotateX(180deg);
+}
+
+.iv-flap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Texto sobre la solapa superior (INVITACIÓN PARA + nombre cursivo) */
+.iv-flap-text {
+  position: absolute;
+  top: 20%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 0 2rem;
+  pointer-events: none;
+}
+
+.iv-for-label {
+  display: block;
+  font-family: "Bodoni Moda", serif;
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  color: #8c7e6f;
+  margin-bottom: 0.4rem;
+}
+
+.iv-for-name {
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(2.1rem, 8.5vw, 2.9rem);
+  font-weight: 400;
+  color: #3c3229;
+  margin: 0;
+  line-height: 1.15;
+}
+
+/* 5. Sello de lacre rojo vino en la intersección central */
+.iv-seal-wrap {
+  position: absolute;
+  top: 54.5%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.iv-envelope:not(.paso-0) .iv-seal-wrap {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  pointer-events: none;
+}
+
+.iv-seal {
+  width: 72px;
+  height: 74px;
+  border-radius: 54% 46% 52% 48% / 46% 54% 46% 54%;
+  background: radial-gradient(circle at 35% 32%, #a8333a 0%, #841f27 65%, #5c1218 100%);
+  box-shadow:
+    0 8px 18px rgba(60, 12, 16, 0.38),
+    inset 0 2px 5px rgba(255, 200, 200, 0.28),
+    inset 0 -3px 7px rgba(35, 5, 8, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: ivSealPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes ivSealPulse {
+  0%, 70%, 100% { transform: scale(1); }
+  85% { transform: scale(1.07); }
+}
+
+.iv-seal-inner {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 210, 205, 0.35);
+  box-shadow: inset 0 2px 5px rgba(40, 6, 10, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Bodoni Moda", serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: rgba(248, 224, 218, 0.85);
+}
+
+/* 6. Texto inferior sobre la solapa de abajo */
+.iv-tap-hint {
+  position: absolute;
+  bottom: 13%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 16;
+  font-family: "Bodoni Moda", serif;
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  color: #7d7063;
+  margin: 0;
+  transition: opacity 0.25s ease;
+}
+.iv-envelope:not(.paso-0) .iv-tap-hint {
+  opacity: 0;
+}

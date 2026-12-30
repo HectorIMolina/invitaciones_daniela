@@ -1,0 +1,292 @@
+/* ========================================================
+   MOTOR ESPACIAL PREZI 3D REAL (CÁMARA CON VUELO Y ZOOM)
+   ======================================================== */
+.prezi-root {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden !important;
+  touch-action: pan-y;
+}
+
+.p3d-camera {
+  position: relative;
+  z-index: 5;
+  width: 100vw;
+  height: 100dvh;
+  perspective: 1800px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.p3d-camera--visible {
+  opacity: 1;
+}
+
+/* El mundo completo se mueve, rota y hace zoom suavemente */
+.p3d-world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Líneas doradas que conectan la constelación en el lienzo */
+.p3d-lines {
+  position: absolute;
+  top: -1200px;
+  left: -1200px;
+  width: 2400px;
+  height: 2400px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Cada diapositiva / nodo en su coordenada espacial */
+.p3d-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(88vw, 430px);
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  transition: opacity 0.6s ease, filter 0.6s ease;
+}
+
+.p3d-node--dimmed {
+  opacity: 0.22;
+  filter: blur(2.5px);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.p3d-node--overview {
+  opacity: 0.96;
+  cursor: pointer;
+}
+
+.p3d-node--overview .p3d-card {
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.p3d-node--overview:hover .p3d-card {
+  transform: translateY(-10px) scale(1.03);
+  border-color: rgba(229, 193, 104, 0.75) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 35px rgba(229, 193, 104, 0.22) !important;
+}
+
+/* Tarjeta de cristal oscuro de lujo */
+.p3d-card {
+  width: 100%;
+  max-height: 74dvh;
+  overflow-y: auto;
+  background: rgba(18, 16, 22, 0.84) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(229, 193, 104, 0.28) !important;
+  border-radius: 26px;
+  padding: 1.7rem 1.45rem;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #f5f2ed;
+  scrollbar-width: none;
+}
+
+.p3d-card::-webkit-scrollbar {
+  display: none;
+}
+
+.p3d-node--overview .p3d-card {
+  overflow: hidden;
+  max-height: 460px;
+}
+
+/* Etiqueta flotante visible en Vista General */
+.p3d-node-badge {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #e5c168, #b58934);
+  color: #141218;
+  font-family: "Jost", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  padding: 0.38rem 1rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  z-index: 4;
+}
+
+/* Barra superior discreta */
+.p3d-topbar {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.p3d-overview-btn {
+  background: rgba(18, 16, 22, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(229, 193, 104, 0.45);
+  color: #f0d285;
+  font-family: "Jost", sans-serif;
+  font-size: 0.76rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.p3d-overview-btn:hover {
+  background: rgba(229, 193, 104, 0.18);
+  transform: scale(1.04);
+}
+
+/* Controles inferiores tipo Prezi */
+.p3d-controls {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border-radius: 999px;
+  background: rgba(18, 16, 22, 0.85);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(229, 193, 104, 0.32);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+.p3d-ctrl-btn {
+  border: none;
+  background: transparent;
+  color: #ebe4da;
+  font-family: "Jost", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.p3d-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.p3d-ctrl-step {
+  font-family: "Bodoni Moda", serif;
+  font-size: 0.85rem;
+  color: #e5c168;
+  padding: 0 0.55rem;
+  letter-spacing: 1px;
+}
+
+/* Ajustes internos para que todo luzca limpio en 3D */
+.p3d-card .foto-rasgada-wrap {
+  height: 240px !important;
+  min-height: 200px !important;
+  border-radius: 16px;
+}
+
+.p3d-card .timeline {
+  padding-left: 1.3rem;
+  gap: 0.7rem;
+}
+
+.p3d-card .timeline-dot {
+  left: -1.72rem;
+  top: 0.9rem;
+  width: 10px;
+  height: 10px;
+}
+
+/* Indicador minimalista inferior en lugar de botones */
+.p3d-progress-wrap {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  pointer-events: auto;
+}
+
+.p3d-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(18, 16, 22, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(229, 193, 104, 0.28);
+}
+
+.p3d-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(245, 242, 237, 0.3);
+  cursor: pointer;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.p3d-dot--active {
+  width: 22px;
+  background: #e5c168;
+}
+
+.p3d-scroll-hint {
+  font-family: "Jost", sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(240, 210, 133, 0.78);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* Curva de vuelo Prezi: zoom-out breve al despegar y aterrizaje firme */
+.p3d-world {
+  transition: transform 0.95s cubic-bezier(0.19, 1, 0.22, 1) !important;
+}
+
+.p3d-camera--flying .p3d-node--active .p3d-card {
+  box-shadow: 0 38px 95px rgba(0, 0, 0, 0.78), 0 0 42px rgba(229, 193, 104, 0.26) !important;
+}
+
+/* Variación sutil de radio en esquinas según tamaño de caja */
+.p3d-node:nth-child(odd) .p3d-card {
+  border-radius: 30px;
+}
+.p3d-node:nth-child(even) .p3d-card {
+  border-radius: 20px;
+}
