@@ -4,7 +4,7 @@ export const BODA = {
   inicio: "2027-04-23T16:00:00-06:00",
   zona: "America/Mexico_City",
   ciudad: "Aguascalientes, Ags.",
-  whatsappTel: "525512345678",
+  whatsappTel: "525512945962",
   driveURL: "https://drive.google.com/drive/folders/TU_ENLACE_DE_CARPETA_AQUI?usp=sharing",
   frase: {
     texto: "Amar no es mirarse el uno al otro, sino mirar juntos en la misma dirección.",
