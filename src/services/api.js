@@ -32,7 +32,7 @@ export async function obtenerEstadoJSON() {
 
 export async function guardarInvitadoJSON(invitado) {
   try {
-    const res = await fetch("/api/invitados", {
+    const res = await fetch("/api/estado?accion=invitado", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(invitado),
@@ -44,7 +44,7 @@ export async function guardarInvitadoJSON(invitado) {
 
 export async function registrarAsistenciaJSON(payload) {
   try {
-    const res = await fetch("/api/asistencia", {
+    const res = await fetch("/api/estado?accion=asistencia", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -56,7 +56,7 @@ export async function registrarAsistenciaJSON(payload) {
 
 export async function registrarEscaneoJSON(id) {
   try {
-    const res = await fetch("/api/escaneos", {
+    const res = await fetch("/api/estado?accion=escaneo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, dispositivo: navigator.userAgent.slice(0, 80) }),
