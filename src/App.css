@@ -1808,3 +1808,219 @@ body {
   .hub-sat-icon { font-size: 1.35rem; }
   .hub-sat-label { font-size: 0.62rem; }
 }
+
+/* P3D-FINAL-CONTRAST-BUBBLE */
+.rsvp-form .form-input,
+.rsvp-form input[type="text"],
+.rsvp-form select,
+.rsvp-form textarea {
+  color: #3E2A1C !important;
+  background-color: #FAF5EC !important;
+  border-color: #D8C7B2;
+}
+.rsvp-form select option {
+  color: #3E2A1C;
+  background-color: #FAF5EC;
+}
+.rsvp-form .radio-btn,
+.rsvp-form .radio-btn label {
+  color: #3E2A1C !important;
+}
+.rsvp-form .radio-btn--selected {
+  color: #2B1B10 !important;
+  background-color: #F4E6C8;
+}
+.rsvp-form input[type="radio"] {
+  accent-color: #5C3A21;
+}
+
+.p3d-scrub-rail {
+  position: relative;
+}
+.p3d-scrub-bubble {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 26px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #5C3A21;
+  color: #FAF5EC;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(42, 28, 18, 0.22);
+  pointer-events: none;
+  z-index: 40;
+}
+.p3d-scrub-bubble::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-width: 5px 6px 5px 0;
+  border-style: solid;
+  border-color: transparent #5C3A21 transparent transparent;
+}
+
+/* P3D-FINAL-UI-V4 */
+.hero-memories-sub {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.14);
+  color: #FFFDF9 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.hero-memories-nombres {
+  display: inline-block;
+  padding: 2px 16px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.14);
+  color: #FFFDF9 !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* P3D-FINAL-HERO-WHITE */
+.hero-memories-sub {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.14);
+  color: #FFFDF9 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.hero-memories-nombres,
+.hero-memories-nombres * {
+  color: #FFFDF9 !important;
+}
+.hero-memories-nombres {
+  display: inline-block;
+  padding: 2px 16px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.14);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+
+/* FORZAR-NOMBRES-BLANCO */
+.hero-memories-texto h1.hero-memories-nombres,
+.hero-memories-texto h1.hero-memories-nombres * {
+  color: #FFFFFF !important;
+}
+
+/* P3D-CAJITAS-GLASS */
+.prezi-card,
+.invitacion-card,
+.tarjeta-seccion,
+[class*="card-seccion"],
+.rsvp-card {
+  background: rgba(251, 246, 238, 0.34) !important;
+  border: 1px solid rgba(255, 250, 242, 0.55);
+  backdrop-filter: blur(5px) saturate(1.08);
+  -webkit-backdrop-filter: blur(5px) saturate(1.08);
+}
+
+.contador-item,
+.countdown-box,
+.cuenta-regresiva-card,
+[class*="contador"] > div {
+  background: rgba(255, 251, 245, 0.28) !important;
+  border: 1px solid rgba(255, 250, 242, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+
+/* 1. Quitar rectángulo envolvente del contador y dejar solo las cajitas */
+.invitacion-root [class*="cuenta"],
+.invitacion-root [class*="contador"],
+.invitacion-root [class*="countdown"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.invitacion-root [class*="cuenta"] > div,
+.invitacion-root [class*="contador"] > div,
+.invitacion-root [class*="countdown"] > div,
+.invitacion-root .contador-item,
+.invitacion-root .countdown-box {
+  background: rgba(255, 251, 245, 0.34) !important;
+  border: 1px solid rgba(255, 250, 242, 0.6) !important;
+  border-radius: 18px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* 2. Transparencia real en contenedores de secciones (Bienvenida, Pase QR, Confirmar, etc.) */
+.invitacion-root .p3d-card,
+.invitacion-root .prezi-card,
+.invitacion-root .invitacion-card,
+.invitacion-root .rsvp-card {
+  background: rgba(251, 246, 238, 0.24) !important;
+  background-color: rgba(251, 246, 238, 0.24) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+/* Si el fondo crema viene de un contenedor padre o ::before de .p3d-card */
+.invitacion-root .p3d-card::before,
+.invitacion-root .p3d-card::after {
+  background: transparent !important;
+}
+
+/* P3D-CARD-BEIGE-BALANCE */
+.invitacion-root .p3d-node {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.invitacion-root .p3d-card {
+  background: rgba(155, 134, 114, 0.48) !important;
+  background-color: rgba(155, 134, 114, 0.48) !important;
+  border: 1px solid rgba(250, 245, 236, 0.36) !important;
+  border-radius: 36px !important;
+  backdrop-filter: blur(9px) !important;
+  -webkit-backdrop-filter: blur(9px) !important;
+  overflow: hidden;
+}
+
+.invitacion-root .p3d-card::before,
+.invitacion-root .p3d-card::after {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Mantener solo los rectangulitos redondeados del contador */
+.invitacion-root [class*="cuenta"],
+.invitacion-root [class*="contador"],
+.invitacion-root [class*="countdown"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.invitacion-root [class*="cuenta"] > div,
+.invitacion-root [class*="contador"] > div,
+.invitacion-root [class*="countdown"] > div,
+.invitacion-root .contador-item,
+.invitacion-root .countdown-box {
+  background: rgba(255, 251, 245, 0.42) !important;
+  border: 1px solid rgba(255, 250, 242, 0.65) !important;
+  border-radius: 18px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+

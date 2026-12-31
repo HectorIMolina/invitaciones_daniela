@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { BODA, INVITADOS_INICIALES } from "./config";
 import { fmt, useCuenta } from "./utils";
 import Sobre3D from "./components/Sobre3D";
+import IntroJardin3D from "./components/IntroJardin3D";
 import EscenaFondo3D from "./components/EscenaFondo3D";
 import AdminPanel from "./components/AdminPanel";
 import ReproductorMusica from "./components/Reproductor";
@@ -9,6 +10,7 @@ import FotoRasgada from "./components/FotoRasgada";
 import CarruselMomentos from "./components/CarruselMomentos";
 import "./App.css";
 import "./Prezi3D.css";
+import "./EditorialBeige.css";
 
 const GALERIA_FOTOS = [
   { src: "/fotos/foto1.png", pos: "center 30%" },
@@ -32,6 +34,7 @@ const NODOS_PREZI = [
   { id: "regalos", titulo: "06 · Regalos", x: -650, y: -300, rot: 6, scale: 0.88, width: 365, z: -70 },
   { id: "vestimenta", titulo: "07 · Vestimenta", x: -130, y: -650, rot: -5, scale: 0.84, width: 345, z: -110 },
   { id: "rsvp", titulo: "08 · Confirmar", x: 0, y: -1200, rot: 0, scale: 0.96, width: 395, z: -20 },
+  { id: "jardin3d", titulo: "09 · ¡TE ESPERAMOS!", x: 0, y: -770, z: 0, rot: 0, scale: 1, width: 450 },
 ];
 
 export default function App() {
@@ -68,6 +71,41 @@ export default function App() {
   const ultimoScroll = useRef(0);
   const [volando, setVolando] = useState(false);
   const vueloTimer = useRef(null);
+  const scrubTrackRef = useRef(null);
+  const [arrastrandoRiel, setArrastrandoRiel] = useState(false);
+  const [mostrarBurbuja, setMostrarBurbuja] = useState(true);
+  
+  const saltarDesdeRiel = (clientY) => {
+    const track = scrubTrackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / Math.max(1, rect.height)));
+    const idx = Math.round(ratio * (NODOS_PREZI.length - 1));
+    setInteraccionHecha(true);
+    setMostrarGesto(false);
+    setMostrarBurbuja(false);
+    setIndiceActivo(idx);
+  };
+
+  useEffect(() => {
+    if (!arrastrandoRiel) return;
+    const onMove = (e) => {
+      const y = e.touches ? e.touches[0].clientY : e.clientY;
+      saltarDesdeRiel(y);
+    };
+    const onUp = () => setArrastrandoRiel(false);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: true });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("touchend", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("touchend", onUp);
+    };
+  }, [arrastrandoRiel]);
+
   const dentro = fase >= 3;
   const [mostrarGesto, setMostrarGesto] = useState(false);
   const [interaccionHecha, setInteraccionHecha] = useState(false);
@@ -239,11 +277,11 @@ export default function App() {
   const nodoActual = esOverview ? null : NODOS_PREZI[indiceActivo];
   const escalaOverview = typeof window !== "undefined" && window.innerWidth < 640 ? 0.22 : 0.34;
 
-  const escalaNodo = esOverview ? 1 : (nodoActual.scale || 1);
+  const escalaNodo = esOverview ? 1 : ((nodoActual?.scale ?? 1) || 1);
   const zoomVuelo = volando ? 0.78 : 1;
   const worldTransform = esOverview
     ? `translate3d(0px, 60px, -240px) scale(${escalaOverview}) rotateX(14deg)`
-    : `scale(${(zoomVuelo / escalaNodo).toFixed(4)}) rotateZ(${-nodoActual.rot}deg) translate3d(${-nodoActual.x}px, ${-nodoActual.y}px, ${-(nodoActual.z || 0)}px)`;
+    : `scale(${(zoomVuelo / escalaNodo).toFixed(4)}) rotateZ(${-(nodoActual?.rot ?? 0)}deg) translate3d(${-(nodoActual?.x ?? 0)}px, ${-(nodoActual?.y ?? 0)}px, ${-((nodoActual?.z ?? 0) || 0)}px)`;
 
   const renderNodo = (id) => {
     switch (id) {
@@ -253,7 +291,7 @@ export default function App() {
             <FotoRasgada src="/fotos/foto1.png" posicion="center 30%" variante="abajo">
               <div className="hero-memories-texto" style={{ padding: "1.5rem 1rem 2rem" }}>
                 <span className="hero-memories-sub">NOS CASAMOS</span>
-                <h1 className="hero-memories-nombres" style={{ fontSize: "clamp(2.3rem, 8vw, 3.2rem)" }}>
+                <h1 className="hero-memories-nombres" style={{ fontSize: "clamp(2.3rem, 8vw, 3.2rem)" , color: "#FFFFFF"}}>
                   {BODA.novia} &amp; {BODA.novio}
                 </h1>
                 <p className="hero-memories-fecha">23 · 04 · 2027</p>
@@ -405,6 +443,33 @@ export default function App() {
           </div>
         );
 
+            case "jardin3d": {
+        const esJardinActivo = NODOS_PREZI[indiceActivo]?.id === "jardin3d";
+        return (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.8rem", textAlign: "center" }}>
+            <h2 style={{ margin: 0, fontSize: "1.5rem", color: "#3A271B" }}>
+              ¡Te esperamos!
+            </h2>
+            <p style={{ margin: 0, fontSize: "0.9rem", color: "#4D392C", lineHeight: 1.45 }}>
+              Será un honor celebrar este día tan especial contigo.
+            </p>
+            <div
+              style={{
+                width: "100%",
+                height: "340px",
+                borderRadius: "24px",
+                overflow: "hidden",
+                position: "relative",
+                border: "1px solid rgba(255, 250, 242, 0.55)",
+                boxShadow: "0 12px 26px rgba(46, 28, 16, 0.2)",
+              }}
+            >
+              <IntroJardin3D activo={esJardinActivo} />
+            </div>
+          </div>
+        );
+      }
+
       default:
         return null;
     }
@@ -515,6 +580,43 @@ export default function App() {
             </div>
           )}
         </div>
+      )}
+      {dentro && (
+        <aside className="p3d-scrub-rail p3d-scrub-rail--left" aria-label="Barra de posición de la invitación">
+          {(mostrarBurbuja || indiceActivo <= 0) && !interaccionHecha && (
+            <div className="p3d-scrub-bubble" role="status" style={{ top: `calc(${Math.max(0, Math.min(100, (indiceActivo / Math.max(1, NODOS_PREZI.length - 1)) * 100))}% + 10px)` }}>
+              Desliza hacia abajo
+            </div>
+          )}
+          <div
+            ref={scrubTrackRef}
+            className={`p3d-scrub-track ${arrastrandoRiel ? "is-dragging" : ""}`}
+            onPointerDown={(e) => {
+              setInteraccionHecha(true);
+              setMostrarBurbuja(false);
+              setArrastrandoRiel(true);
+              saltarDesdeRiel(e.clientY);
+            }}
+            onTouchStart={(e) => {
+              setInteraccionHecha(true);
+              setMostrarBurbuja(false);
+              setArrastrandoRiel(true);
+              saltarDesdeRiel(e.touches[0].clientY);
+            }}
+          >
+            <div
+              className="p3d-scrub-fill"
+              style={{ height: `${Math.max(0, Math.min(100, (indiceActivo / Math.max(1, NODOS_PREZI.length - 1)) * 100))}%` }}
+            />
+            <div
+              className="p3d-scrub-thumb"
+              style={{ top: `${Math.max(0, Math.min(100, (indiceActivo / Math.max(1, NODOS_PREZI.length - 1)) * 100))}%` }}
+            />
+          </div>
+          <span className="p3d-scrub-label">
+            {indiceActivo < 0 ? "MAPA" : NODOS_PREZI[indiceActivo].titulo.split("·")[1]?.trim() || ""}
+          </span>
+        </aside>
       )}
     </div>
   );
