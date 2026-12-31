@@ -1,7 +1,146 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import "./AdminPanel.css";
 import { BODA } from "../config";
 
 export default function AdminPanel({ invitados, setInvitados, setInvitadoActual, volverAInvitacion }) {
+
+  const [escaneandoQR, setEscaneandoQR] = useState(false);
+  const [estadoQR, setEstadoQR] = useState("");
+  const videoQRRef = useRef(null);
+  const streamQRRef = useRef(null);
+  const rafQRRef = useRef(null);
+
+  const detenerCamaraQR = () => {
+    if (rafQRRef.current) {
+      cancelAnimationFrame(rafQRRef.current);
+      rafQRRef.current = null;
+    }
+    if (streamQRRef.current) {
+      streamQRRef.current.getTracks().forEach((t) => t.stop());
+      streamQRRef.current = null;
+    }
+    setEscaneandoQR(false);
+  };
+
+  const extraerCodigoQR = (raw) => {
+    if (!raw) return "";
+    try {
+      const url = new URL(raw);
+      return (url.searchParams.get("guestId") || url.searchParams.get("id") || raw).trim();
+    } catch {
+      const match = String(raw).match(/INV[-_ ]?\d+/i);
+      return (match ? match[0] : String(raw)).trim();
+    }
+  };
+
+  const confirmarDesdeCodigo = (rawValue) => {
+    const codigo = extraerCodigoQR(rawValue);
+    if (!codigo) return;
+    detenerCamaraQR();
+    setEstadoQR(`QR detectado: ${codigo} — confirmando asistencia...`);
+
+    if (typeof setCodigoValidar === "function") setCodigoValidar(codigo);
+    if (typeof codigoInput !== "undefined" && typeof setCodigoInput === "function") setCodigoInput(codigo);
+
+    if (typeof onValidarQR === "function") {
+      onValidarQR(codigo);
+    } else if (typeof validarEntrada === "function") {
+      validarEntrada(codigo);
+    }
+
+    if (typeof setInvitados === "function") {
+      setInvitados((prev) =>
+        Array.isArray(prev)
+          ? prev.map((inv) => {
+              const coincide =
+                String(inv.id || "").toUpperCase() === codigo.toUpperCase() ||
+                String(inv.codigo || "").toUpperCase() === codigo.toUpperCase();
+              if (!coincide) return inv;
+              return {
+                ...inv,
+                estado: "CONFIRMADO",
+                confirmado: true,
+                asistenciaConfirmada: true,
+                ingresado: true,
+              };
+            })
+          : prev
+      );
+    }
+    setEstadoQR(`Asistencia confirmada para ${codigo}.`);
+  };
+
+  const iniciarCamaraQR = async () => {
+    if (escaneandoQR) {
+      detenerCamaraQR();
+      return;
+    }
+    if (!navigator?.mediaDevices?.getUserMedia) {
+      setEstadoQR("Este navegador no permite abrir la cámara. Usa 'Subir foto QR' o escribe el ID.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+      });
+      streamQRRef.current = stream;
+      setEscaneandoQR(true);
+      setEstadoQR("Apunta la cámara al código QR del invitado...");
+
+      setTimeout(async () => {
+        const video = videoQRRef.current;
+        if (!video) return;
+        video.srcObject = stream;
+        await video.play().catch(() => {});
+
+        const Detector = typeof window !== "undefined" ? window.BarcodeDetector : null;
+        if (!Detector) {
+          setEstadoQR("Cámara activa. Si no detecta automáticamente, usa 'Subir foto QR' o el ID.");
+          return;
+        }
+        const detector = new Detector({ formats: ["qr_code"] });
+        const tick = async () => {
+          if (!streamQRRef.current || !videoQRRef.current) return;
+          try {
+            const codes = await detector.detect(videoQRRef.current);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              confirmarDesdeCodigo(codes[0].rawValue);
+              return;
+            }
+          } catch {}
+          rafQRRef.current = requestAnimationFrame(tick);
+        };
+        rafQRRef.current = requestAnimationFrame(tick);
+      }, 120);
+    } catch {
+      setEstadoQR("No se pudo acceder a la cámara. Revisa permisos o usa 'Subir foto QR'.");
+    }
+  };
+
+  const leerArchivoQR = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const Detector = typeof window !== "undefined" ? window.BarcodeDetector : null;
+    if (!Detector) {
+      setEstadoQR("Tu navegador no soporta leer QR desde imagen; escribe el ID en el campo.");
+      return;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const detector = new Detector({ formats: ["qr_code"] });
+      const codes = await detector.detect(bitmap);
+      if (codes && codes.length > 0 && codes[0].rawValue) {
+        confirmarDesdeCodigo(codes[0].rawValue);
+      } else {
+        setEstadoQR("No se encontró un código QR legible en la imagen.");
+      }
+    } catch {
+      setEstadoQR("No se pudo procesar la imagen del QR.");
+    }
+  };
+
+  useEffect(() => () => detenerCamaraQR(), []);
+
   const [nombreInput, setNombreInput] = useState("");
   const [pasesInput, setPasesInput] = useState(2);
   const [editandoId, setEditandoId] = useState(null);
@@ -75,7 +214,7 @@ export default function AdminPanel({ invitados, setInvitados, setInvitadoActual,
   };
 
   return (
-    <div className="admin-wrapper">
+    <div className="admin-panel-wrap admin-wrapper">
       <div className="admin-header">
         <div>
           <h2>Panel de Control — {BODA.novia} & {BODA.novio}</h2>
@@ -107,7 +246,21 @@ export default function AdminPanel({ invitados, setInvitados, setInvitadoActual,
           <form onSubmit={procesarValidacionQR} className="admin-form">
             <input className="form-input" value={codigoEscanear} onChange={(e) => setCodigoEscanear(e.target.value)} placeholder="Ej. INV-8821" required />
             <button type="submit" className="btn-action btn-coral">Validar Entrada</button>
-          </form>
+          
+            <div className="admin-qr-box">
+              <div className="admin-qr-actions">
+                <button type="button" className="admin-qr-btn" onClick={iniciarCamaraQR}>
+                  {escaneandoQR ? "Detener cámara" : "Escanear QR con cámara"}
+                </button>
+                <label className="admin-qr-btn" style={{ textAlign: "center" }}>
+                  Subir foto QR
+                  <input type="file" accept="image/*" capture="environment" onChange={leerArchivoQR} style={{ display: "none" }} />
+                </label>
+              </div>
+              {escaneandoQR && <video ref={videoQRRef} className="admin-qr-video" muted playsInline />}
+              {estadoQR && <p className="admin-qr-status">{estadoQR}</p>}
+            </div>
+</form>
           {resultadoEscaneo && (
             <div className={`alerta-box alerta-${resultadoEscaneo.tipo}`}>
               <strong>{resultadoEscaneo.titulo}</strong>
