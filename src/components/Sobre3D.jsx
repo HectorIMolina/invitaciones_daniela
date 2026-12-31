@@ -4,6 +4,191 @@ import { Environment, Float, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import { BODA } from "../config";
 
+
+function crearTexturaFloralInterior() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+
+  // Base crema cálido editorial
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, "#FAF5EC");
+  grad.addColorStop(1, "#EFE4D4");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Grano sutil de papel
+  for (let i = 0; i < 2400; i++) {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(120, 96, 78, 0.035)" : "rgba(255, 255, 255, 0.06)";
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  const dibujarFlor = (cx, cy, radio, rot, petaloColor, centroColor) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.ellipse(0, -radio * 0.55, radio * 0.34, radio * 0.58, 0, 0, Math.PI * 2);
+      ctx.fillStyle = petaloColor;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, radio * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = centroColor;
+    ctx.fill();
+    ctx.restore();
+  };
+
+  const dibujarRama = (x0, y0, angle, len) => {
+    ctx.save();
+    ctx.translate(x0, y0);
+    ctx.rotate(angle);
+    ctx.strokeStyle = "rgba(122, 138, 118, 0.52)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.5, -18, len, 0);
+    ctx.stroke();
+
+    for (let t = 0.22; t <= 0.9; t += 0.22) {
+      const lx = len * t;
+      const ly = -18 * 4 * t * (1 - t);
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(dir * 0.65);
+        ctx.beginPath();
+        ctx.ellipse(14, 0, 16, 7, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(134, 151, 129, 0.45)";
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  };
+
+  // Ramas y flores distribuidas con equilibrio
+  const posiciones = [
+    [180, 220, 0.5, 220, "rgba(218, 177, 173, 0.55)", "#C89A78"],
+    [820, 240, 2.4, 210, "rgba(247, 242, 235, 0.72)", "#C89A78"],
+    [512, 190, 1.5, 190, "rgba(224, 188, 183, 0.48)", "#B88B6C"],
+    [230, 740, -0.7, 220, "rgba(247, 242, 235, 0.68)", "#C89A78"],
+    [790, 760, -2.3, 220, "rgba(218, 177, 173, 0.52)", "#C89A78"],
+    [512, 520, 0.9, 170, "rgba(235, 214, 208, 0.45)", "#C89A78"],
+  ];
+
+  posiciones.forEach(([x, y, ang, len, pCol, cCol], idx) => {
+    dibujarRama(x, y, ang, len);
+    dibujarRama(x + 40, y - 35, ang + 0.8, len * 0.72);
+    dibujarFlor(x, y, 42 + (idx % 2) * 10, idx * 0.4, pCol, cCol);
+  });
+
+  // Marco interior sutil
+  ctx.strokeStyle = "rgba(156, 124, 96, 0.25)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+
+function crearForroFloralSolapa() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, "#FAF4EA");
+  grad.addColorStop(1, "#EFE3D2");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = 0; i < 2200; i++) {
+    const x = (i * 73) % canvas.width;
+    const y = (i * 197) % canvas.height;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(120, 96, 78, 0.03)" : "rgba(255, 255, 255, 0.05)";
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  const flor = (cx, cy, r, rot, color) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.55, r * 0.34, r * 0.58, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2);
+    ctx.fillStyle = "#C69A7B";
+    ctx.fill();
+    ctx.restore();
+  };
+
+  const rama = (x0, y0, ang, len) => {
+    ctx.save();
+    ctx.translate(x0, y0);
+    ctx.rotate(ang);
+    ctx.strokeStyle = "rgba(118, 134, 114, 0.52)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.5, -16, len, 0);
+    ctx.stroke();
+    for (let t = 0.2; t <= 0.9; t += 0.23) {
+      const lx = len * t;
+      const ly = -16 * 4 * t * (1 - t);
+      for (const dir of [-1, 1]) {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(dir * 0.65);
+        ctx.beginPath();
+        ctx.ellipse(13, 0, 15, 6.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(130, 148, 126, 0.45)";
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  };
+
+  const puntos = [
+    [200, 260, 0.4, 210, "rgba(214, 172, 168, 0.58)"],
+    [512, 210, 1.55, 190, "rgba(246, 240, 232, 0.75)"],
+    [824, 260, 2.5, 210, "rgba(214, 172, 168, 0.54)"],
+    [340, 680, -0.6, 200, "rgba(246, 240, 232, 0.72)"],
+    [684, 680, -2.4, 200, "rgba(222, 184, 180, 0.52)"],
+  ];
+
+  puntos.forEach(([x, y, ang, len, col], idx) => {
+    rama(x, y, ang, len);
+    rama(x + 25, y - 20, ang + 0.7, len * 0.75);
+    flor(x, y, 42 + (idx % 2) * 8, idx * 0.5, col);
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = true;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function crearTexturasPapel(colorBase, intensidadFibras = 18) {
   const size = 512;
 
@@ -99,7 +284,7 @@ function dibujarCartaEnCanvas(canvas) {
   ctx.fillText(BODA.novia, w / 2 - 195, h * 0.49);
   ctx.fillText(BODA.novio, w / 2 + 195, h * 0.49);
 
-  ctx.fillStyle = "#A84A3E";
+  ctx.fillStyle = "#D9A8A5";
   ctx.font = 'italic 400 72px "Bodoni Moda", Georgia, serif';
   ctx.fillText("&", w / 2, h * 0.5);
 
@@ -146,10 +331,59 @@ function SobrePapelReal({ abierto, onAbrir }) {
   const diagLen = Math.hypot(W, H) - 0.08;
   const diagAngle = Math.atan2(H, W);
 
-  const papelSobre = useMemo(() => crearTexturasPapel("#7E8C75", 16), []);
+  const papelSobre = useMemo(() => crearTexturasPapel("#EFE6D8", 16), []);
   const papelCarta = useMemo(() => crearTexturasPapel("#FAF6EE", 10), []);
 
-  const { cartaTex, selloTex } = useMemo(() => {
+      const forroFloralTex = useMemo(() => crearForroFloralSolapa(), []);
+const [texInterior, setTexInterior] = React.useState(null);
+  React.useEffect(() => {
+    const loader = new THREE.TextureLoader();
+    loader.load("/sobre-abierto.png", (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.flipY = false;
+      t.wrapS = THREE.ClampToEdgeWrapping;
+      t.wrapT = THREE.ClampToEdgeWrapping;
+      t.needsUpdate = true;
+      setTexInterior(t);
+    });
+  }, []);
+  const floralSolapaTex = useMemo(() => {
+    const base = texInterior || papelCarta.map;
+    const tex = base.clone();
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    tex.flipY = base.flipY;
+    tex.center.set(0.5, 0.5);
+    tex.rotation = 0;
+    return tex;
+  }, [texInterior, papelCarta.map]);
+const [texSobre, setTexSobre] = React.useState(null);
+  const [texSello, setTexSello] = React.useState(null);
+
+  React.useEffect(() => {
+    const loader = new THREE.TextureLoader();
+    loader.load("/sobre-cerrado.png", (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      setTexSobre(t);
+    });
+    loader.load("/sobre-abierto.png", (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.flipY = true;
+      t.wrapS = THREE.ClampToEdgeWrapping;
+      t.wrapT = THREE.ClampToEdgeWrapping;
+      t.needsUpdate = true;
+      setTexInterior(t);
+    });
+    loader.load("/sello-lacre.png", (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = THREE.ClampToEdgeWrapping;
+      t.wrapT = THREE.ClampToEdgeWrapping;
+      t.needsUpdate = true;
+      setTexSello(t);
+    });
+  }, []);
+const { cartaTex, selloTex } = useMemo(() => {
     const cCarta = document.createElement("canvas");
     cCarta.width = 1024;
     cCarta.height = 660;
@@ -174,7 +408,21 @@ function SobrePapelReal({ abierto, onAbrir }) {
         if (!activo) return;
         dibujarCartaEnCanvas(cartaTex.image);
         cartaTex.needsUpdate = true;
-        dibujarSelloEnCanvas(selloTex.image);
+        const imgSello = new Image();
+        imgSello.crossOrigin = "anonymous";
+        imgSello.onload = () => {
+          const ctx = selloTex.image.getContext("2d");
+          if (ctx) {
+            ctx.clearRect(0, 0, selloTex.image.width, selloTex.image.height);
+            ctx.drawImage(imgSello, 0, 0, selloTex.image.width, selloTex.image.height);
+            selloTex.needsUpdate = true;
+          }
+        };
+        imgSello.onerror = () => {
+          dibujarSelloEnCanvas(selloTex.image);
+          selloTex.needsUpdate = true;
+        };
+        imgSello.src = "/sello-lacre.png";
         selloTex.needsUpdate = true;
       });
     }
@@ -314,7 +562,7 @@ function SobrePapelReal({ abierto, onAbrir }) {
         {/* Forro interior crema */}
         <mesh position={[0, 0, -0.054]}>
           <planeGeometry args={[W - 0.08, H - 0.08]} />
-          <meshStandardMaterial map={papelCarta.map} color="#EFE7DA" roughness={0.9} />
+          <meshStandardMaterial map={papelCarta.map} color="#F4EAE0" roughness={0.9} />
         </mesh>
 
         {/* 2. Carta interior con tipografía Bodoni Moda + Jost */}
@@ -331,19 +579,19 @@ function SobrePapelReal({ abierto, onAbrir }) {
 
         {/* 3. Bolsillo frontal */}
         <mesh geometry={geometrias.izq} position={[0, 0, 0.02]} castShadow receiveShadow>
-          <meshStandardMaterial map={papelSobre.map} bumpMap={papelSobre.bumpMap} bumpScale={0.02} roughness={0.92} color="#E6ECE1" />
+          <meshStandardMaterial map={papelSobre.map} bumpMap={papelSobre.bumpMap} bumpScale={0.02} roughness={0.92} color="#EFE6D8" />
         </mesh>
         <mesh geometry={geometrias.der} position={[0, 0, 0.032]} castShadow receiveShadow>
-          <meshStandardMaterial map={papelSobre.map} bumpMap={papelSobre.bumpMap} bumpScale={0.02} roughness={0.92} color="#E6ECE1" />
+          <meshStandardMaterial map={papelSobre.map} bumpMap={papelSobre.bumpMap} bumpScale={0.02} roughness={0.92} color="#EFE6D8" />
         </mesh>
         <mesh geometry={geometrias.inf} position={[0, 0, 0.048]} castShadow receiveShadow>
-          <meshStandardMaterial map={papelSobre.map} bumpMap={papelSobre.bumpMap} bumpScale={0.02} roughness={0.9} color="#F2F6EF" />
+          <meshStandardMaterial map={papelSobre.map} bumpMap={papelSobre.bumpMap} bumpScale={0.02} roughness={0.9} color="#F7F1E7" />
         </mesh>
 
         {/* 4. Solapa superior: pivote en el pliegue trasero (z = -0.04) para que al abrir quede completamente detrás de la carta */}
         <group ref={solapaRef} position={[0, H / 2, -0.04]}>
           <mesh geometry={geometrias.sup} position={[0, 0, 0.112]} castShadow receiveShadow>
-            <meshStandardMaterial map={papelSobre.map} bumpMap={papelSobre.bumpMap} bumpScale={0.02} roughness={0.9} color="#FFFFFF" />
+            <meshStandardMaterial map={papelSobre.map} bumpMap={papelSobre.bumpMap} bumpScale={0.02} roughness={0.9} color="#F5EDE0" />
           </mesh>
         </group>
 
@@ -361,15 +609,15 @@ function SobrePapelReal({ abierto, onAbrir }) {
         <group ref={selloRef} position={[0, 0, 0.135]}>
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.33, 0.37, 0.055, 36]} />
-            <meshStandardMaterial color="#A84A3E" roughness={0.38} metalness={0.08} />
+            <meshStandardMaterial color="#D9A8A5" roughness={0.38} metalness={0.08} />
           </mesh>
           <mesh position={[0, 0, 0.028]}>
             <torusGeometry args={[0.24, 0.018, 16, 48]} />
-            <meshStandardMaterial color="#C87568" roughness={0.35} metalness={0.12} />
+            <meshStandardMaterial color="#E6BDB9" roughness={0.35} metalness={0.12} />
           </mesh>
           <mesh position={[0, 0, 0.031]}>
             <circleGeometry args={[0.22, 32]} />
-            <meshStandardMaterial map={selloTex} transparent roughness={0.4} />
+            <meshStandardMaterial map={texSello || selloTex} transparent alphaTest={0.15} roughness={0.42} />
           </mesh>
         </group>
       </group>
