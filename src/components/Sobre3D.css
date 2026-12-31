@@ -1,0 +1,436 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&display=swap");
+
+.sobre-seda-root {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 1.5rem;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background-color: #dfd0be;
+  background-image:
+    radial-gradient(ellipse 68% 46% at 18% 20%, rgba(255, 250, 243, 0.85) 0%, rgba(255, 250, 243, 0) 68%),
+    radial-gradient(ellipse 75% 55% at 86% 78%, rgba(252, 245, 235, 0.78) 0%, rgba(252, 245, 235, 0) 66%),
+    linear-gradient(
+      132deg,
+      #c6b29c 0%,
+      #e9dfd1 17%,
+      #c3ae97 30%,
+      #f6efe5 46%,
+      #cbb7a1 61%,
+      #efe5d8 76%,
+      #bda78f 90%,
+      #e6dacb 100%
+    );
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sobre-seda-root::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 28% at 72% 16%, rgba(132, 108, 84, 0.24) 0%, transparent 72%),
+    radial-gradient(ellipse 58% 32% at 24% 86%, rgba(122, 98, 74, 0.3) 0%, transparent 70%),
+    linear-gradient(
+      42deg,
+      rgba(128, 104, 80, 0.16) 0%,
+      rgba(255, 252, 247, 0.34) 28%,
+      rgba(138, 114, 89, 0.14) 54%,
+      rgba(255, 251, 245, 0.38) 78%,
+      rgba(126, 102, 78, 0.18) 100%
+    );
+  filter: blur(18px);
+}
+
+.sobre-seda-root--salir {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sobre-seda-escena {
+  position: relative;
+  z-index: 2;
+  width: min(86vw, 450px);
+  aspect-ratio: 500 / 348;
+  perspective: 1500px;
+  cursor: pointer;
+}
+
+/* Palpitación suave de doble pulso en TODO el sobre */
+@keyframes sobrePalpitar {
+  0%, 100% {
+    transform: rotate(var(--sobre-rot)) translateY(0px) scale(1);
+    box-shadow:
+      -2px 4px 8px rgba(72, 54, 36, 0.22),
+      -14px 22px 34px rgba(68, 50, 32, 0.32),
+      -28px 40px 64px rgba(64, 46, 28, 0.2),
+      6px 12px 24px rgba(84, 64, 44, 0.14);
+  }
+  14% {
+    transform: rotate(var(--sobre-rot)) translateY(-5px) scale(1.038);
+    box-shadow:
+      -4px 8px 12px rgba(72, 54, 36, 0.2),
+      -18px 28px 42px rgba(68, 50, 32, 0.34),
+      -34px 48px 74px rgba(64, 46, 28, 0.22),
+      8px 16px 28px rgba(84, 64, 44, 0.15);
+  }
+  26% {
+    transform: rotate(var(--sobre-rot)) translateY(-1px) scale(1.008);
+    box-shadow:
+      -2px 5px 9px rgba(72, 54, 36, 0.22),
+      -15px 23px 36px rgba(68, 50, 32, 0.32),
+      -29px 41px 65px rgba(64, 46, 28, 0.2);
+  }
+  38% {
+    transform: rotate(var(--sobre-rot)) translateY(-3px) scale(1.024);
+    box-shadow:
+      -3px 7px 11px rgba(72, 54, 36, 0.21),
+      -17px 26px 39px rgba(68, 50, 32, 0.33),
+      -31px 45px 69px rgba(64, 46, 28, 0.21);
+  }
+  58% {
+    transform: rotate(var(--sobre-rot)) translateY(0px) scale(1);
+    box-shadow:
+      -2px 4px 8px rgba(72, 54, 36, 0.22),
+      -14px 22px 34px rgba(68, 50, 32, 0.32),
+      -28px 40px 64px rgba(64, 46, 28, 0.2),
+      6px 12px 24px rgba(84, 64, 44, 0.14);
+  }
+}
+
+.sobre-seda-envelope {
+  --sobre-rot: 12deg;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotate(var(--sobre-rot));
+  border-radius: 3px;
+  background: linear-gradient(155deg, #f9f6f0 0%, #f1ede4 58%, #e8e2d6 100%);
+  box-shadow:
+    -2px 4px 8px rgba(72, 54, 36, 0.22),
+    -14px 22px 34px rgba(68, 50, 32, 0.32),
+    -28px 40px 64px rgba(64, 46, 28, 0.2),
+    6px 12px 24px rgba(84, 64, 44, 0.14);
+  animation: sobrePalpitar 2.4s ease-in-out infinite;
+  transition:
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sobre-seda-escena:hover .sobre-seda-envelope {
+  animation-play-state: paused;
+}
+
+.sobre-seda-envelope--abriendo {
+  animation: none !important;
+  transform: rotate(0deg) translateY(64px) scale(1.01) !important;
+  box-shadow:
+    0 18px 44px rgba(68, 50, 32, 0.26),
+    0 34px 72px rgba(64, 46, 28, 0.16) !important;
+}
+
+/* 1. Pared interior trasera del sobre */
+.sobre-seda-interior {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: translateZ(-2px);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #dcd4c6 0%, #ebe4d7 52%, #e4ddd0 100%);
+  box-shadow: inset 0 12px 26px rgba(74, 56, 38, 0.22);
+}
+
+/* 2. Hoja / tarjeta interior: SIEMPRE detrás de las solapas frontales y delante de la solapa abierta */
+.sobre-seda-carta {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 10%;
+  bottom: 10%;
+  z-index: 2;
+  border-radius: 3px;
+  background: linear-gradient(168deg, #fffdf9 0%, #f7f1e7 100%);
+  border: 1px solid rgba(196, 162, 99, 0.42);
+  box-shadow: 0 6px 20px rgba(68, 50, 32, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  padding: 11% 1.1rem 22%;
+  text-align: center;
+  opacity: 0;
+  transform: translate3d(0, 6%, 1px);
+  transition:
+    transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
+  pointer-events: none;
+}
+
+.sobre-seda-carta--lista {
+  opacity: 1;
+  transform: translate3d(0, 6%, 1px);
+}
+
+.sobre-seda-carta--subir {
+  opacity: 1;
+  transform: translate3d(0, -52%, 1px);
+}
+
+.sobre-seda-carta-eyebrow {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.6rem, 1.75vw, 0.76rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #9e7937;
+}
+
+.sobre-seda-carta-titulo {
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(1.6rem, 5vw, 2.45rem);
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.15;
+  word-spacing: 0.08em;
+  background: linear-gradient(130deg, #8b6729 0%, #c8a055 42%, #e0be77 56%, #8e692a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sobre-seda-carta-invitado {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.72rem, 2.1vw, 0.92rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b5541;
+  margin: 0.1rem 0 0;
+}
+
+/* 3. Bolsillo frontal (solapas laterales + solapa inferior) por DELANTE de la tarjeta */
+.sobre-seda-cuerpo-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  transform: translateZ(3px);
+  pointer-events: none;
+}
+
+/* 4. Texto dorado inferior sobre el bolsillo frontal */
+.sobre-seda-texto-inferior {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 12.5%;
+  z-index: 5;
+  transform: translateZ(3.5px);
+  text-align: center;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.sobre-seda-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(0.6rem, 1.9vw, 0.82rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  background: linear-gradient(135deg, #8c6626 0%, #bf9649 45%, #dcb970 60%, #866022 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.6px 0 rgba(255, 255, 255, 0.55));
+}
+
+.sobre-seda-sub--chico {
+  font-size: clamp(0.54rem, 1.65vw, 0.72rem);
+  letter-spacing: 0.2em;
+  opacity: 0.92;
+}
+
+/* Textura sutil de papel algodón */
+.sobre-seda-grano {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transform: translateZ(3.7px);
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* 5. Solapa superior: al abrir gira 182deg y queda DETRÁS de la tarjeta (translateZ(-1px)) */
+.sobre-seda-solapa-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 64%;
+  z-index: 6;
+  transform-origin: 50% 0%;
+  transform: translateZ(5px) rotateX(0deg);
+  transition:
+    transform 0.95s cubic-bezier(0.32, 0.08, 0.24, 1),
+    z-index 0s linear 0.45s;
+  pointer-events: none;
+}
+
+.sobre-seda-solapa-top--abierta {
+  transform: translateZ(-1px) rotateX(182deg);
+  z-index: 1;
+}
+
+.sobre-seda-solapa-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.sobre-seda-script {
+  position: absolute;
+  top: 17%;
+  left: 10%;
+  right: 10%;
+  text-align: center;
+  font-family: "Great Vibes", "Snell Roundhand", cursive;
+  font-size: clamp(1.45rem, 5.4vw, 2.38rem);
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(125deg, #8e692a 0%, #c69f54 38%, #e2c482 54%, #916b2b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.8px 0 rgba(255, 255, 255, 0.55));
+  transition: opacity 0.3s ease;
+}
+
+.sobre-seda-solapa-top--abierta .sobre-seda-script {
+  opacity: 0;
+}
+
+/* 6. Sello de lacre de oro pulido con brillo y aura sincronizada al latido del sobre */
+@keyframes selloAuraOro {
+  0%, 100% {
+    filter:
+      drop-shadow(-3px 6px 7px rgba(62, 42, 18, 0.38))
+      drop-shadow(0 2px 3px rgba(62, 42, 18, 0.25))
+      drop-shadow(0 0 6px rgba(232, 188, 92, 0.2));
+  }
+  14% {
+    filter:
+      drop-shadow(-4px 8px 10px rgba(62, 42, 18, 0.34))
+      drop-shadow(0 0 16px rgba(248, 208, 114, 0.62));
+  }
+  26% {
+    filter:
+      drop-shadow(-3px 6px 7px rgba(62, 42, 18, 0.38))
+      drop-shadow(0 0 8px rgba(238, 194, 98, 0.28));
+  }
+  38% {
+    filter:
+      drop-shadow(-4px 7px 9px rgba(62, 42, 18, 0.36))
+      drop-shadow(0 0 13px rgba(248, 208, 114, 0.48));
+  }
+  58% {
+    filter:
+      drop-shadow(-3px 6px 7px rgba(62, 42, 18, 0.38))
+      drop-shadow(0 2px 3px rgba(62, 42, 18, 0.25))
+      drop-shadow(0 0 6px rgba(232, 188, 92, 0.2));
+  }
+}
+
+@keyframes oroBarrido {
+  0%, 18% {
+    transform: translateX(-115px);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.95;
+  }
+  52% {
+    transform: translateX(125px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(125px);
+    opacity: 0;
+  }
+}
+
+@keyframes oroDestelloEstrella {
+  0%, 22%, 44%, 100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  31% {
+    opacity: 0.95;
+    transform: scale(1.15) rotate(28deg);
+  }
+  37% {
+    opacity: 0.35;
+    transform: scale(0.75) rotate(45deg);
+  }
+}
+
+.sobre-seda-sello-btn {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  z-index: 7;
+  width: clamp(64px, 16.5vw, 84px);
+  height: clamp(64px, 16.5vw, 84px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%) translateZ(7px);
+  animation: selloAuraOro 2.4s ease-in-out infinite;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s ease;
+}
+
+.sobre-seda-sello-btn:hover {
+  transform: translate(-50%, -52%) translateZ(9px) scale(1.06);
+}
+
+.sobre-seda-sello-btn--abierto {
+  animation: none !important;
+  opacity: 0;
+  transform: translate(-50%, -72%) translateZ(10px) scale(0.82);
+  pointer-events: none;
+}
+
+.sello-oro-barrido {
+  animation: oroBarrido 3.6s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+
+.sello-oro-estrella {
+  transform-origin: 33px 31px;
+  animation: oroDestelloEstrella 3.6s ease-in-out infinite;
+}
+
+@media (max-width: 520px) {
+  .sobre-seda-envelope {
+    --sobre-rot: 8deg;
+  }
+  .sobre-seda-envelope--abriendo {
+    transform: rotate(0deg) translateY(50px) scale(1.01) !important;
+  }
+}

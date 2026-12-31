@@ -1,0 +1,10 @@
+{
+  "invitados": [
+    { "id": "INV-8821", "nombre": "José y Laura Gómez", "pases": 2, "estado": "PENDIENTE", "ingresado": false },
+    { "id": "INV-4109", "nombre": "Familia Martínez Silva", "pases": 4, "estado": "PENDIENTE", "ingresado": false },
+    { "id": "INV-9023", "nombre": "Carlos Eduardo Ramos", "pases": 1, "estado": "PENDIENTE", "ingresado": false },
+    { "id": "INV-1154", "nombre": "Dra. Sofía Mendoza", "pases": 2, "estado": "PENDIENTE", "ingresado": false }
+  ],
+  "asistencias": {},
+  "escaneos": []
+}
